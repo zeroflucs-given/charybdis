@@ -59,18 +59,36 @@ func (t *tableManagerImpl[T]) upsertInternal(ctx context.Context, instance *T, g
 		return errPre
 	}
 
+	subset, hasSubset, onlySubset := columnSubsetFromOptions(opts)
+	columns := t.nonKeyColumns
+	if hasSubset {
+		canonical, errSubset := t.canonicalColumnSubset(subset)
+		if errSubset != nil {
+			return errSubset
+		}
+		columns = canonical
+	}
+
+	// Option-free and subset-only writes use fixed statements and bind only column values
+	stmt, names := t.upsertStmt, t.upsertNames
+	if onlySubset {
+		prepared := t.subsetStatement(writeKindUpsert, columns)
+		stmt, names = prepared.stmt, prepared.names
+	}
+
 	var query *gocqlx.Queryx
-	if len(opts) == 0 && t.codec != nil {
-		query = t.Session.Query(t.upsertStmt, t.upsertNames).
+	switch {
+	case (len(opts) == 0 || onlySubset) && t.codec != nil:
+		query = t.Session.Query(stmt, names).
 			WithContext(ctx).
-			Bind(t.codec.BindColumns(instance, t.upsertNames)...)
-	} else if len(opts) == 0 {
-		query = t.Session.Query(t.upsertStmt, t.upsertNames).
+			Bind(t.codec.BindColumns(instance, names)...)
+	case len(opts) == 0 || onlySubset:
+		query = t.Session.Query(stmt, names).
 			WithContext(ctx).
 			BindStruct(instance)
-	} else {
+	default:
 		builder := qb.Update(t.qualifiedTableName).
-			Set(t.nonKeyColumns...).
+			Set(columns...).
 			Where(t.allKeyPredicates...)
 
 		additionalVals := map[string]any{}

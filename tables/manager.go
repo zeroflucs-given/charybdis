@@ -3,6 +3,7 @@ package tables
 import (
 	"fmt"
 	"slices"
+	"sync"
 	"time"
 
 	"github.com/gocql/gocql"
@@ -30,6 +31,7 @@ type baseManagerImpl[T any] struct {
 	qualifiedTableName     string            // Qualified table-name
 	allColumnNames         []string          // Set of all column names
 	nonKeyColumns          []string          // Non-key column names
+	nonKeyColumnSet        map[string]bool   // Non-key column names, for validating column-subset writes
 	partitionKeyPredicates []qb.Cmp          // Partition key predicates
 	allKeyPredicates       []qb.Cmp          // All key predicates, including partition key, in order
 	queryTimeout           time.Duration     // Timeout for queries - copied through from the Session settings
@@ -39,6 +41,7 @@ type baseManagerImpl[T any] struct {
 	getByPartitionNames []string // Binding names for getByPartitionStmt
 	getByPrimaryStmt    string   // Select by full primary key
 	getByPrimaryNames   []string // Binding names for getByPrimaryStmt
+	subsetStmts         sync.Map // Column-subset write statements, keyed by writeKind and canonical column list
 
 	codec RowCodec[T] // Generated row codec; nil falls back to reflection-based mapping
 }

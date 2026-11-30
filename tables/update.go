@@ -26,11 +26,27 @@ func (t *tableManagerImpl[T]) updateInternal(ctx context.Context, instance *T, o
 	var params []string
 	var additionalVals map[string]any
 
+	subset, hasSubset, onlySubset := columnSubsetFromOptions(opts)
+	columns := t.nonKeyColumns
+	if hasSubset {
+		canonical, errSubset := t.canonicalColumnSubset(subset)
+		if errSubset != nil {
+			return errSubset
+		}
+		columns = canonical
+	}
+
+	// Option-free and subset-only writes use fixed statements and bind only column values
+	fixedStatement := len(opts) == 0 || onlySubset
+
 	if len(opts) == 0 {
 		stmt, params = t.updateStmt, t.updateNames
+	} else if onlySubset {
+		prepared := t.subsetStatement(writeKindUpdate, columns)
+		stmt, params = prepared.stmt, prepared.names
 	} else {
 		query := qb.Update(t.qualifiedTableName).
-			Set(t.nonKeyColumns...).
+			Set(columns...).
 			Where(t.allKeyPredicates...)
 
 		additionalVals = map[string]any{}
@@ -60,7 +76,7 @@ func (t *tableManagerImpl[T]) updateInternal(ctx context.Context, instance *T, o
 	err = retryWriteTimeouts(retryCtx, t.Logger, "update", func() error {
 		query := t.Session.ContextQuery(retryCtx, stmt, params).
 			Consistency(t.writeConsistency)
-		if len(opts) == 0 && t.codec != nil {
+		if fixedStatement && t.codec != nil {
 			query = query.Bind(t.codec.BindColumns(instance, params)...)
 		} else {
 			query = query.BindStructMap(instance, additionalVals)

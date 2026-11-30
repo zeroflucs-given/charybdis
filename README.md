@@ -223,6 +223,14 @@ back to an insert if the row is not found.
 The `tables.WithTTL(duration)` option sets the TTL for all cells written in this operation. This option can
 be specified for inserts, updates or upserts.
 
+#### Upsert/Update Option: WithUpsertColumns
+The `tables.WithUpsertColumns(columns...)` option restricts the write to the named non-key columns, leaving every
+other cell of the row untouched. Use it on hot paths where only a few values changed: Scylla then stores, replicates
+and compacts only those cells. Naming a key column, an undeclared column or no columns returns
+`ErrInvalidColumnSubset`. As with any CQL `UPDATE`, a row that does not exist is created holding only the named cells,
+so write the full row the first time an object is stored. The option is accepted by `Update` as well, which keeps its
+`IF EXISTS` check.
+
 ### Views
 The package supports views, with `ViewManager[T]` operating in a similar fashion to `TableManager[T]`. The
 file `examples/views/main.go` shows using views with the framework.

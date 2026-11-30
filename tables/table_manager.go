@@ -110,6 +110,11 @@ func NewTableManager[T any](ctx context.Context, options ...ManagerOption) (Tabl
 		writeConsistency: params.WriteConsistency,
 	}
 
+	mgr.nonKeyColumnSet = make(map[string]bool, len(mgr.nonKeyColumns))
+	for _, name := range mgr.nonKeyColumns {
+		mgr.nonKeyColumnSet[name] = true
+	}
+
 	if errCodec := mgr.adoptCodec(params.RowCodec); errCodec != nil {
 		return nil, errCodec
 	}

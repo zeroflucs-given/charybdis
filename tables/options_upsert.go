@@ -13,6 +13,16 @@ type upsertOption struct {
 	isOptPrecondition bool
 }
 
+// columnsOption restricts a write to a subset of columns; it changes the SET clause rather than the builder
+type columnsOption struct {
+	upsertOption
+	columns []string
+}
+
+func (c *columnsOption) columnSubset() []string {
+	return c.columns
+}
+
 // Apply applies the update optionInsertBuilder
 func (u *upsertOption) applyToInsertBuilder(builder *qb.InsertBuilder) *qb.InsertBuilder {
 	if u.insertBuilderFn == nil {
@@ -35,6 +45,15 @@ func (u *upsertOption) isPrecondition() bool {
 
 func (u *upsertOption) getMapData() map[string]any {
 	return u.mapData
+}
+
+// WithUpsertColumns restricts the write to the named non-key columns; every other cell of the row is
+// left untouched. Accepted by Upsert and Update. A row that does not exist is created holding only
+// the named cells, which is standard CQL UPDATE behaviour.
+func WithUpsertColumns(columns ...string) UpsertOption {
+	return &columnsOption{
+		columns: columns,
+	}
 }
 
 // WithTTL sets the TTL option for an upsert.

@@ -14,3 +14,7 @@ var ErrNoQueryTimeout = errors.New("query timeout must be positive")
 // ErrSessionKeyspaceMismatch indicates a session given to WithSession defaults to a different keyspace
 // than the manager is configured for
 var ErrSessionKeyspaceMismatch = errors.New("session default keyspace does not match manager keyspace")
+
+// ErrInvalidColumnSubset indicates a column-subset write named no columns, a key column, or a column
+// the table specification does not declare
+var ErrInvalidColumnSubset = errors.New("column subset must name non-key columns of the table")
