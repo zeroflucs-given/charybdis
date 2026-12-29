@@ -92,6 +92,11 @@ type TableManager[T any] interface {
 	// then a default of DefaultBulkConcurrency is used.
 	UpsertBulk(ctx context.Context, instances []*T, concurrency int, opts ...UpsertOption) error
 
+	// UpsertBatch upserts objects that share one partition key as unlogged batches. Nothing is written
+	// if the objects span partitions; an input larger than MaxBatchStatements is split and is not atomic.
+	// Hooks fire per object; upsert options are not supported.
+	UpsertBatch(ctx context.Context, instances []*T) error
+
 	// AddPreChangeHook adds a pre-change hook. These hooks do not fire for deletes.
 	AddPreChangeHook(hook ChangeHook[T])
 

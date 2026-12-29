@@ -18,3 +18,6 @@ var ErrSessionKeyspaceMismatch = errors.New("session default keyspace does not m
 // ErrInvalidColumnSubset indicates a column-subset write named no columns, a key column, or a column
 // the table specification does not declare
 var ErrInvalidColumnSubset = errors.New("column subset must name non-key columns of the table")
+
+// ErrBatchSpansPartitions indicates a batch write was given rows from more than one partition
+var ErrBatchSpansPartitions = errors.New("batch rows must share one partition key")

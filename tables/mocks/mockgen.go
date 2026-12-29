@@ -508,6 +508,20 @@ func (mr *MockTableManagerMockRecorder[T]) Upsert(ctx, instance any, opts ...any
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Upsert", reflect.TypeOf((*MockTableManager[T])(nil).Upsert), varargs...)
 }
 
+// UpsertBatch mocks base method.
+func (m *MockTableManager[T]) UpsertBatch(ctx context.Context, instances []*T) error {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "UpsertBatch", ctx, instances)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpsertBatch indicates an expected call of UpsertBatch.
+func (mr *MockTableManagerMockRecorder[T]) UpsertBatch(ctx, instances any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertBatch", reflect.TypeOf((*MockTableManager[T])(nil).UpsertBatch), ctx, instances)
+}
+
 // UpsertBulk mocks base method.
 func (m *MockTableManager[T]) UpsertBulk(ctx context.Context, instances []*T, concurrency int, opts ...tables.UpsertOption) error {
 	m.ctrl.T.Helper()
