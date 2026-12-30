@@ -231,6 +231,17 @@ and compacts only those cells. Naming a key column, an undeclared column or no c
 so write the full row the first time an object is stored. The option is accepted by `Update` as well, which keeps its
 `IF EXISTS` check.
 
+#### UpsertMany
+`UpsertMany(ctx, items, opts...)` upserts rows from any number of partitions as unlogged batches. Each item may name
+its own column subset. Batches are not atomic, individually or together, so use it only for idempotent writes.
+
+With `tables.WithBatchRouting(tables.BatchRoutingNode)` the rows are grouped by a node that holds a replica of each
+one and every group is sent straight to that node, so the coordinator never forwards a row to a non-replica. One rack
+is preferred per call, rotating between calls. Routing needs a vnode keyspace replicated to a single datacenter with
+`NetworkTopologyStrategy`; on any other layout, or when the chosen node cannot take the batch, rows are sent as
+unrouted batches. `tables.WithBatchLimits(statements, bytes)` caps a batch (defaults 100 statements, 96 KB) and
+`tables.WithUpsertManyStats(&stats)` reports how the call was sent.
+
 ### Views
 The package supports views, with `ViewManager[T]` operating in a similar fashion to `TableManager[T]`. The
 file `examples/views/main.go` shows using views with the framework.

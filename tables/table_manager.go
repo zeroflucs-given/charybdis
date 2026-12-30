@@ -108,6 +108,7 @@ func NewTableManager[T any](ctx context.Context, options ...ManagerOption) (Tabl
 
 		tableSpec:        params.TableSpec,
 		writeConsistency: params.WriteConsistency,
+		router:           &nodeRouter{keyspace: params.Keyspace},
 	}
 
 	mgr.nonKeyColumnSet = make(map[string]bool, len(mgr.nonKeyColumns))
@@ -154,6 +155,7 @@ type tableManagerImpl[T any] struct {
 	preHooks         []ChangeHook[T]
 	postHooks        []ChangeHook[T]
 	writeConsistency gocql.Consistency // Write consistency
+	router           *nodeRouter       // Replica lookup for node-routed batches
 
 	// Precomputed statements for option-free write paths
 	upsertStmt           string

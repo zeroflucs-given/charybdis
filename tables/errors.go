@@ -21,3 +21,6 @@ var ErrInvalidColumnSubset = errors.New("column subset must name non-key columns
 
 // ErrBatchSpansPartitions indicates a batch write was given rows from more than one partition
 var ErrBatchSpansPartitions = errors.New("batch rows must share one partition key")
+
+// ErrUnroutableKeyspace indicates batches for a keyspace cannot be routed to replica nodes client-side
+var ErrUnroutableKeyspace = errors.New("keyspace layout does not support client-side batch routing")

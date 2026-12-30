@@ -97,6 +97,11 @@ type TableManager[T any] interface {
 	// Hooks fire per object; upsert options are not supported.
 	UpsertBatch(ctx context.Context, instances []*T) error
 
+	// UpsertMany upserts rows from any number of partitions as unlogged batches, optionally grouped by
+	// the node holding their replicas. Batches are not atomic; a failed call may have written some rows.
+	// Hooks fire per object.
+	UpsertMany(ctx context.Context, items []UpsertManyItem[T], opts ...UpsertManyOption) error
+
 	// AddPreChangeHook adds a pre-change hook. These hooks do not fire for deletes.
 	AddPreChangeHook(hook ChangeHook[T])
 

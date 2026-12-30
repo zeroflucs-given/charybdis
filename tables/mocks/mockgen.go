@@ -541,6 +541,25 @@ func (mr *MockTableManagerMockRecorder[T]) UpsertBulk(ctx, instances, concurrenc
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertBulk", reflect.TypeOf((*MockTableManager[T])(nil).UpsertBulk), varargs...)
 }
 
+// UpsertMany mocks base method.
+func (m *MockTableManager[T]) UpsertMany(ctx context.Context, items []tables.UpsertManyItem[T], opts ...tables.UpsertManyOption) error {
+	m.ctrl.T.Helper()
+	varargs := []any{ctx, items}
+	for _, a := range opts {
+		varargs = append(varargs, a)
+	}
+	ret := m.ctrl.Call(m, "UpsertMany", varargs...)
+	ret0, _ := ret[0].(error)
+	return ret0
+}
+
+// UpsertMany indicates an expected call of UpsertMany.
+func (mr *MockTableManagerMockRecorder[T]) UpsertMany(ctx, items any, opts ...any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	varargs := append([]any{ctx, items}, opts...)
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "UpsertMany", reflect.TypeOf((*MockTableManager[T])(nil).UpsertMany), varargs...)
+}
+
 // MockViewManager is a mock of ViewManager interface.
 type MockViewManager[T any] struct {
 	ctrl     *gomock.Controller
